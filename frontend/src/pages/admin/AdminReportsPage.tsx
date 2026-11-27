@@ -71,7 +71,7 @@ export function AdminReportsPage() {
   return (
     <section className="reports">
       <h1>Informes de administración</h1>
-      <form className="filters" onSubmit={submit}>
+      <form className="filters filters-bar" onSubmit={submit}>
         <label>
           Desde
           <input type="date" disabled={loading} value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -122,34 +122,36 @@ export function AdminReportsPage() {
           (revenue.rows.length === 0 ? (
             <Empty>Sin datos.</Empty>
           ) : (
-            <table className={`table ${loading ? 'is-loading' : ''}`}>
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th className="num">Precio</th>
-                  <th className="num">Suscripciones pagadas</th>
-                  <th className="num">Ingresos</th>
-                </tr>
-              </thead>
-              <tbody>
-                {revenue.rows.map((r) => (
-                  <tr key={r.planId}>
-                    <td>{r.planName}</td>
-                    <td className="num">{money(r.planPrice)}</td>
-                    <td className="num">{number(r.subscriptions)}</td>
-                    <td className="num">{money(r.totalRevenue)}</td>
+            <div className="table-wrap">
+              <table className={`table ${loading ? 'is-loading' : ''}`}>
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th className="num">Precio</th>
+                    <th className="num">Suscripciones pagadas</th>
+                    <th className="num">Ingresos</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td>Total</td>
-                  <td />
-                  <td className="num">{number(revenue.totals.subscriptions)}</td>
-                  <td className="num">{money(revenue.totals.totalRevenue)}</td>
-                </tr>
-              </tfoot>
-            </table>
+                </thead>
+                <tbody>
+                  {revenue.rows.map((r) => (
+                    <tr key={r.planId}>
+                      <td>{r.planName}</td>
+                      <td className="num">{money(r.planPrice)}</td>
+                      <td className="num">{number(r.subscriptions)}</td>
+                      <td className="num">{money(r.totalRevenue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Total</td>
+                    <td />
+                    <td className="num">{number(revenue.totals.subscriptions)}</td>
+                    <td className="num">{money(revenue.totals.totalRevenue)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           ))}
       </article>
 
@@ -185,40 +187,42 @@ export function AdminReportsPage() {
           (consumption.rows.length === 0 ? (
             <Empty>No hay sesiones de reproducción en el rango.</Empty>
           ) : (
-            <table className={`table ${loading ? 'is-loading' : ''}`}>
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th>Tipo</th>
-                  <th className="num">Sesiones</th>
-                  <th className="num">Completadas</th>
-                  <th className="num">Perfiles</th>
-                  <th className="num">Minutos vistos</th>
-                </tr>
-              </thead>
-              <tbody>
-                {consumption.rows.map((r) => (
-                  <tr key={`${r.planId}-${r.contentType}`}>
-                    <td>{r.planName}</td>
-                    <td>{r.contentTypeLabel}</td>
-                    <td className="num">{number(r.sessions)}</td>
-                    <td className="num">{number(r.completedSessions)}</td>
-                    <td className="num">{number(r.distinctProfiles)}</td>
-                    <td className="num">{number(r.minutesWatched)}</td>
+            <div className="table-wrap">
+              <table className={`table ${loading ? 'is-loading' : ''}`}>
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Tipo</th>
+                    <th className="num">Sesiones</th>
+                    <th className="num">Completadas</th>
+                    <th className="num">Perfiles</th>
+                    <th className="num">Minutos vistos</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td>Total</td>
-                  <td />
-                  <td className="num">{number(consumption.totals.sessions)}</td>
-                  <td />
-                  <td />
-                  <td className="num">{number(consumption.totals.minutesWatched)}</td>
-                </tr>
-              </tfoot>
-            </table>
+                </thead>
+                <tbody>
+                  {consumption.rows.map((r) => (
+                    <tr key={`${r.planId}-${r.contentType}`}>
+                      <td>{r.planName}</td>
+                      <td>{r.contentTypeLabel}</td>
+                      <td className="num">{number(r.sessions)}</td>
+                      <td className="num">{number(r.completedSessions)}</td>
+                      <td className="num">{number(r.distinctProfiles)}</td>
+                      <td className="num">{number(r.minutesWatched)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Total</td>
+                    <td />
+                    <td className="num">{number(consumption.totals.sessions)}</td>
+                    <td />
+                    <td />
+                    <td className="num">{number(consumption.totals.minutesWatched)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           ))}
       </article>
     </section>

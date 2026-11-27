@@ -38,7 +38,7 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="empty">{children}</p>;
 }
 
-const PALETTE = ['#e94560', '#0f9b8e', '#f5a623', '#7b61ff', '#2d9cdb', '#eb5757', '#27ae60'];
+const PALETTE = ['#ba1200', '#6d4c5b', '#4d5d6b', '#7c4d3a', '#4a5d52', '#807182', '#5b4b63'];
 
 /** Portada; si la imagen no carga se dibuja una portada generada con el título. */
 export function Cover({ url, title, type }: { url?: string; title: string; type?: ContentType }) {
@@ -46,7 +46,7 @@ export function Cover({ url, title, type }: { url?: string; title: string; type?
   const color = PALETTE[[...title].reduce((s, c) => s + c.charCodeAt(0), 0) % PALETTE.length];
   if (failed) {
     return (
-      <div className="cover cover-fallback" style={{ background: `linear-gradient(140deg, ${color}, #1a1a2e 85%)` }}>
+      <div className="cover cover-fallback" style={{ background: `linear-gradient(150deg, ${color}, #12100e 88%)` }}>
         <span className="cover-title">{title}</span>
         {type && <span className="cover-type">{TYPE_LABEL[type]}</span>}
       </div>

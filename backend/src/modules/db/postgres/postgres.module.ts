@@ -23,10 +23,17 @@ import { POSTGRES_POOL } from './postgres.constants';
           min: config.pool.min,
           idleTimeoutMillis: config.pool.idleTimeoutMillis,
           connectionTimeoutMillis: config.pool.connectionTimeoutMillis,
+          keepAlive: true,
+          keepAliveInitialDelayMillis: 10000,
           ssl: config.ssl,
           application_name: config.application_name,
         };
-        return new Pool(poolConfig);
+        const pool = new Pool(poolConfig);
+        // Prevent unhandled 'error' events from crashing NestJS when Neon/PgBouncer closes an idle connection
+        pool.on('error', (err) => {
+          console.error('⚠️ PostgreSQL idle client error (connection will be replaced):', err.message);
+        });
+        return pool;
       },
       inject: [ConfigService],
     },
