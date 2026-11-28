@@ -189,7 +189,7 @@ psql -U cineconecta_user -d cineconecta -c "SELECT sp_contratar_suscripcion(6, 1
 # MongoDB: verificar colecciones
 mongosh "mongodb://localhost:27017/cineconecta" --eval "show collections"
 ```
-
+aaaasdasdakjsdjknasdjn
 ---
 
 ## 🚀 Ejecución
