@@ -1,5 +1,29 @@
 // Carga sintética alineada con sql/04_datos_sinteticos.sql y el mapa oficial.
 
+function normalizeTitle(text) {
+  return text.toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function tokenizeTitle(text) {
+  const normalized = normalizeTitle(text);
+  if (!normalized) return [];
+  const tokens = normalized.split(/[^a-z0-9]+/).filter(Boolean);
+  return [...new Set(tokens)];
+}
+
+function enrichItem(item) {
+  const title = item.title;
+  return {
+    ...item,
+    titleSearch: normalizeTitle(title),
+    titleTokens: tokenizeTitle(title)
+  };
+}
+
 const catalog = [
   {
     // Publicado con clasificación 16: el perfil 7 (máximo 7) debe recibir rechazo
@@ -55,7 +79,7 @@ const catalog = [
     status: "withdrawn", schemaVersion: 1, createdAt: ISODate("2026-02-10T10:00:00Z"), updatedAt: ISODate("2026-09-01T10:00:00Z"),
     publishedAt: ISODate("2026-02-15T10:00:00Z"), withdrawnAt: ISODate("2026-09-01T10:00:00Z")
   }
-];
+].map(enrichItem);
 
 // revisar unicidad de seasonNumber y de number por temporada
 for (const item of catalog.filter(x => x.type === "series")) {

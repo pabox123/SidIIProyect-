@@ -1,0 +1,314 @@
+=== EXPLAIN COMPARISON: $text vs titleTokens ===
+
+--- CONSULTA ANTIGUA: $text { $search: 'ultima estacion' } ---
+{
+  "isCached": false,
+  "stage": "PROJECTION_SIMPLE",
+  "nReturned": 0,
+  "executionTimeMillisEstimate": 0,
+  "works": 3,
+  "advanced": 0,
+  "needTime": 2,
+  "needYield": 0,
+  "saveState": 0,
+  "restoreState": 0,
+  "isEOF": 1,
+  "transformBy": {
+    "title": 1,
+    "releaseYear": 1
+  },
+  "inputStage": {
+    "stage": "SORT",
+    "nReturned": 0,
+    "executionTimeMillisEstimate": 0,
+    "works": 3,
+    "advanced": 0,
+    "needTime": 2,
+    "needYield": 0,
+    "saveState": 0,
+    "restoreState": 0,
+    "isEOF": 1,
+    "sortPattern": {
+      "releaseYear": -1,
+      "_id": 1
+    },
+    "memLimit": 104857600,
+    "limitAmount": 20,
+    "type": "simple",
+    "totalDataSizeSorted": 0,
+    "usedDisk": false,
+    "spills": 0,
+    "spilledRecords": 0,
+    "spilledBytes": 0,
+    "spilledDataStorageSize": 0,
+    "peakTrackedMemBytes": 0,
+    "inputStage": {
+      "stage": "FETCH",
+      "filter": {
+        "$and": [
+          {
+            "ageRating": {
+              "$lte": 18
+            }
+          },
+          {
+            "status": {
+              "$eq": "published"
+            }
+          }
+        ]
+      },
+      "nReturned": 0,
+      "executionTimeMillisEstimate": 0,
+      "works": 2,
+      "advanced": 0,
+      "needTime": 1,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nss": "cineconecta_test_search.catalog_items",
+      "docsExamined": 0,
+      "alreadyHasObj": 0,
+      "inputStage": {
+        "stage": "TEXT_MATCH",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 2,
+        "advanced": 0,
+        "needTime": 1,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "nss": "cineconecta_test_search.catalog_items",
+        "indexPrefix": {},
+        "indexName": "ix_catalog_text_title",
+        "parsedTextQuery": {
+          "terms": [
+            "estacion",
+            "ultim"
+          ],
+          "negatedTerms": [],
+          "phrases": [],
+          "negatedPhrases": []
+        },
+        "textIndexVersion": 3,
+        "docsRejected": 0,
+        "inputStage": {
+          "stage": "FETCH",
+          "nReturned": 0,
+          "executionTimeMillisEstimate": 0,
+          "works": 2,
+          "advanced": 0,
+          "needTime": 1,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "nss": "cineconecta_test_search.catalog_items",
+          "docsExamined": 0,
+          "alreadyHasObj": 0,
+          "inputStage": {
+            "stage": "OR",
+            "nReturned": 0,
+            "executionTimeMillisEstimate": 0,
+            "works": 2,
+            "advanced": 0,
+            "needTime": 1,
+            "needYield": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "dupsTested": 0,
+            "dupsDropped": 0,
+            "peakTrackedMemBytes": 0,
+            "inputStages": [
+              {
+                "stage": "IXSCAN",
+                "nReturned": 0,
+                "executionTimeMillisEstimate": 0,
+                "works": 1,
+                "advanced": 0,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 1,
+                "nss": "cineconecta_test_search.catalog_items",
+                "keyPattern": {
+                  "_fts": "text",
+                  "_ftsx": 1
+                },
+                "indexName": "ix_catalog_text_title",
+                "isMultiKey": false,
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "backward",
+                "indexBounds": {},
+                "keysExamined": 0,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0,
+                "peakTrackedMemBytes": 0
+              },
+              {
+                "stage": "IXSCAN",
+                "nReturned": 0,
+                "executionTimeMillisEstimate": 0,
+                "works": 1,
+                "advanced": 0,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 1,
+                "nss": "cineconecta_test_search.catalog_items",
+                "keyPattern": {
+                  "_fts": "text",
+                  "_ftsx": 1
+                },
+                "indexName": "ix_catalog_text_title",
+                "isMultiKey": false,
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "backward",
+                "indexBounds": {},
+                "keysExamined": 0,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0,
+                "peakTrackedMemBytes": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
+
+--- CONSULTA NUEVA: titleTokens con $all [/^ult/, /^est/] ---
+{
+  "isCached": false,
+  "stage": "PROJECTION_SIMPLE",
+  "nReturned": 0,
+  "executionTimeMillisEstimate": 0,
+  "works": 2,
+  "advanced": 0,
+  "needTime": 1,
+  "needYield": 0,
+  "saveState": 0,
+  "restoreState": 0,
+  "isEOF": 1,
+  "transformBy": {
+    "title": 1,
+    "releaseYear": 1
+  },
+  "inputStage": {
+    "stage": "SORT",
+    "nReturned": 0,
+    "executionTimeMillisEstimate": 0,
+    "works": 2,
+    "advanced": 0,
+    "needTime": 1,
+    "needYield": 0,
+    "saveState": 0,
+    "restoreState": 0,
+    "isEOF": 1,
+    "sortPattern": {
+      "releaseYear": -1,
+      "_id": 1
+    },
+    "memLimit": 104857600,
+    "limitAmount": 20,
+    "type": "simple",
+    "totalDataSizeSorted": 0,
+    "usedDisk": false,
+    "spills": 0,
+    "spilledRecords": 0,
+    "spilledBytes": 0,
+    "spilledDataStorageSize": 0,
+    "peakTrackedMemBytes": 0,
+    "inputStage": {
+      "stage": "FETCH",
+      "filter": {
+        "ageRating": {
+          "$lte": 18
+        }
+      },
+      "nReturned": 0,
+      "executionTimeMillisEstimate": 0,
+      "works": 1,
+      "advanced": 0,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nss": "cineconecta_test_search.catalog_items",
+      "docsExamined": 0,
+      "alreadyHasObj": 0,
+      "inputStage": {
+        "stage": "IXSCAN",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 1,
+        "advanced": 0,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "nss": "cineconecta_test_search.catalog_items",
+        "keyPattern": {
+          "status": 1,
+          "titleTokens": 1,
+          "releaseYear": -1,
+          "_id": 1
+        },
+        "indexName": "ix_catalog_title_tokens",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "status": [],
+          "titleTokens": [],
+          "releaseYear": [],
+          "_id": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "status": [
+            "["published", "published"]"
+          ]
+          ],
+          "titleTokens": [],
+          "releaseYear": [
+            "[MaxKey, MinKey]"
+          ],
+          "_id": [
+            "[MinKey, MaxKey]"
+          ]
+        },
+        "keysExamined": 0,
+        "seeks": 1,
+        "dupsTested": 0,
+        "dupsDropped": 0,
+        "peakTrackedMemBytes": 0
+      }
+    }
+  }
+}
+
+=== RESUMEN ===
+- Consulta antigua ($text): usa índice ix_catalog_text_title, pasa por TEXT_MATCH + OR + 2x IXSCAN + FETCH + SORT
+- Consulta nueva (titleTokens): usa índice ix_catalog_title_tokens, pasa por IXSCAN directo + FETCH + SORT
+- El nuevo índice multikey permite bounds en titleTokens con regex anclados ^palabra
+- El índice de texto (ix_catalog_text_title) se conserva para compatibilidad, pero ya no se usa en la búsqueda principal

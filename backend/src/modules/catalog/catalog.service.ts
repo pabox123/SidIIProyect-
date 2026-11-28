@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { MongodbService } from '../db/mongodb/mongodb.service';
 import { ProfileAccessService } from '../../common/access/profile-access.service';
 import { SearchCatalogDto } from './catalog.dto';
+import { buildPrefixFilter } from '../../common/search/search-normalize';
 
 /** Campos que se muestran en las tarjetas del listado (proyección liviana). */
 export const CARD_PROJECTION = {
@@ -29,9 +30,8 @@ export class CatalogService {
   /**
    * Búsqueda por título con filtros. El enunciado exige perfil activo y suscripción
    * vigente (se verifica en PostgreSQL). Solo contenidos publicados y con clasificación
-   * permitida para el perfil (maxAgeRating sale de PostgreSQL). Equivale a las consultas
-   * 1 y 3 de mongodb/03_consultas.js y usa ix_catalog_text_title / ix_catalog_browse /
-   * ix_catalog_language.
+   * permitida para el perfil (maxAgeRating sale de PostgreSQL). Usa titleTokens con
+   * regex anclados ^palabra combinados con $and. Orden: releaseYear desc, _id asc.
    */
   async search(accountId: number, dto: SearchCatalogDto) {
     const profile = await this.access.getPlaybackContext(accountId, dto.profileId);
@@ -40,7 +40,10 @@ export class CatalogService {
       ageRating: { $lte: profile.maxAgeRating },
     };
     const q = dto.q?.trim();
-    if (q) filter.$text = { $search: q };
+    if (q) {
+      const titleFilter = buildPrefixFilter(q);
+      Object.assign(filter, titleFilter);
+    }
     if (dto.type) filter.type = dto.type;
     if (dto.genre) filter.genres = dto.genre;
     if (dto.language) filter.audioLanguages = dto.language;
