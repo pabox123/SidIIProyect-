@@ -1,0 +1,6 @@
+﻿Plan;Plan;Precio del plan (COP);Suscripciones adquiridas;Total recaudado (COP)
+1;Básico;10000,00;6;60000,00
+2;Estándar;25000,00;6;150000,00
+3;Premium;45000,00;5;225000,00
+4;"Plan con ""comillas"" y; punto y coma";50000,00;2;100000,00
+5;'=Fórmula inyectada;1000,00;1;1000,00
