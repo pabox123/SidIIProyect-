@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Parte C</title></head>
+<body>
+
+<h1 class="sec first">VII. Modelo relacional: diagrama y relaciones</h1>
+<p>La Fig. 2 muestra las cinco tablas del dominio transaccional en PostgreSQL 16 tal como las crea <code>sql/01_postgresql_ddl.sql</code>. Todas las claves primarias son enteros <code>GENERATED ALWAYS AS IDENTITY</code>; las marcas de tiempo se guardan en UTC. El catálogo completo de objetos (índices, funciones, triggers y roles) está en la Sección IV.</p>
+<figure><img src="er.svg" style="width:100%"><figcaption>Fig. 2. Modelo entidad-relación de la base relacional (PK: clave primaria, FK: clave foránea, UQ: única).</figcaption></figure>
+
+<div class="caption">Tabla VIII<span class="sub">Relaciones del modelo relacional y cómo se garantiza cada una</span></div>
+<table class="t">
+<tr><th style="width:21%">Relación</th><th style="width:9%">Cardinalidad</th><th>Significado</th><th style="width:38%">Cómo la garantiza el motor</th></tr>
+<tr><td>accounts → profiles</td><td>1 : N</td><td>Una cuenta tiene varios perfiles con su propia clasificación máxima. Los perfiles no se borran: se desactivan y conservan su historial.</td><td>FK <code>fk_profiles_account</code>; nombre único por cuenta sin distinguir mayúsculas (<code>ux_profiles_name_ci</code>); el trigger <code>fn_profiles_check_limits</code> exige suscripción vigente y no superar <code>maxProfiles</code> del plan, bloqueando la cuenta con <code>FOR UPDATE</code>.</td></tr>
+<tr><td>accounts → subscriptions</td><td>1 : N</td><td>Historial de suscripciones de la cuenta; como máximo una vigente en cada instante.</td><td>FK <code>fk_subs_account</code>; <code>CHECK (endsAt = startsAt + 30 días)</code>; restricción de exclusión <code>ex_subs_no_overlap</code> sobre <code>tsrange(startsAt, endsAt, '[)')</code> por cuenta.</td></tr>
+<tr><td>plans → subscriptions</td><td>1 : N</td><td>Cada suscripción corresponde al plan contratado en ese momento; el plan define precio y máximo de perfiles.</td><td>FK <code>fk_subs_plan</code>; <code>CHECK</code> de precio positivo y <code>maxProfiles &ge; 1</code>.</td></tr>
+<tr><td>subscriptions → payments</td><td>1 : 1</td><td>Toda suscripción tiene exactamente un pago aprobado; no hay suscripciones sin pago ni pagos sueltos.</td><td>FK + <code>UNIQUE (subscriptionId)</code> en payments; constraint trigger diferido <code>ctr_subscription_requires_payment</code> que se evalúa al confirmar; ambos registros se insertan en <code>sp_contratar_suscripcion</code> dentro de una misma transacción.</td></tr>
+</table>
+<p>El monto pagado se guarda en <code>payments.amount</code> y no se recalcula desde <code>plans.price</code>: si el precio de un plan cambia, los pagos históricos conservan lo que realmente se cobró. La vigencia se evalúa siempre con el intervalo semiabierto <code>startsAt &le; t &lt; endsAt</code>, por lo que una suscripción puede empezar exactamente cuando termina la anterior.</p>
+
+<h1 class="sec pb">VIII. Modelo documental: diagrama y relaciones</h1>
+<p>La Fig. 3 resume las colecciones de MongoDB que se relacionan entre sí y con PostgreSQL, sus subdocumentos embebidos y sus referencias; <code>admin_users</code> es independiente y se describe en la Tabla IX. Las líneas punteadas grises son referencias a identificadores de PostgreSQL: MongoDB no guarda datos de cuentas, perfiles ni planes, solo sus identificadores, y el backend los verifica contra PostgreSQL antes de escribir.</p>
+<figure><img src="mongo.svg" style="width:100%"><figcaption>Fig. 3. Colecciones de MongoDB, documentos embebidos y referencias a la base relacional (líneas grises punteadas).</figcaption></figure>
+
+<div class="caption">Tabla IX<span class="sub">Relaciones del modelo documental</span></div>
+<table class="t">
+<tr><th style="width:24%">Relación</th><th style="width:13%">Tipo</th><th>Por qué se modeló así</th></tr>
+<tr><td>Serie → temporadas → episodios</td><td>Embebido (1 : N, dos niveles)</td><td>Abrir una serie siempre muestra todas sus temporadas y episodios; con un solo <code>findOne</code> por <code>_id</code> se obtiene el árbol completo. El número de episodios es acotado, así que el documento no crece sin límite.</td></tr>
+<tr><td>Película → reparto; documental → entrevistados y fuentes</td><td>Embebido</td><td>Son datos que solo existen dentro del título y se muestran con él.</td></tr>
+<tr><td>user_lists.contentId → catalog_items._id</td><td>Referencia (N : 1)</td><td>Una lista por perfil puede tener muchos títulos y un título está en muchas listas. Como el contenido nunca se borra (solo pasa a <code>withdrawn</code>), la referencia no queda rota y el título se muestra como "No disponible".</td></tr>
+<tr><td>watch_activity.contentId / episodeId → catalog_items</td><td>Referencia (N : 1)</td><td>Las sesiones crecen sin límite (una por reproducción); embeberlas en el título o en el perfil haría crecer ese documento indefinidamente.</td></tr>
+<tr><td>user_lists y watch_activity → accountId, profileId</td><td>Referencia a PostgreSQL</td><td>La fuente de verdad de cuentas y perfiles es PostgreSQL; el <code>accountId</code> sale del token y el perfil se verifica en PostgreSQL en cada operación.</td></tr>
+<tr><td>watch_activity → planId, subscriptionId</td><td>Referencia extendida (copia)</td><td>Se copian al iniciar la sesión para que el informe de consumo agrupe por el plan vigente en ese momento, aunque la cuenta cambie de plan después, sin consultar PostgreSQL por cada sesión.</td></tr>
+<tr><td>counters → catalog_items</td><td>Secuencia</td><td>Genera <code>_id</code> legibles (<code>mov_</code>, <code>ser_</code>, <code>doc_</code>) y <code>episodeId</code> estables que nunca se reutilizan.</td></tr>
+<tr><td>admin_users</td><td>Independiente</td><td>Los administradores no son clientes: no tienen cuenta, perfiles ni suscripción, y se autentican contra esta colección.</td></tr>
+</table>
+
+<h1 class="sec">IX. Patrones de diseño en MongoDB: ventajas y limitaciones</h1>
+<p>El modelo aplica cinco patrones de diseño documental. La Tabla X indica dónde se usa cada uno y qué se gana y se pierde con él.</p>
+<div class="caption">Tabla X<span class="sub">Patrones de diseño aplicados en el modelo documental</span></div>
+<table class="t">
+<tr><th style="width:15%">Patrón</th><th style="width:22%">Dónde se aplica</th><th>Ventaja en CineConecta</th><th>Limitación</th></tr>
+<tr><td>Documentos embebidos</td><td>Temporadas y episodios en la serie; reparto, entrevistados y fuentes</td><td>Una sola lectura devuelve el título completo; las actualizaciones de una serie son atómicas sobre un único documento.</td><td>El documento tiene un tope de 16 MB y cada edición reescribe el arreglo; consultar un episodio suelto requiere recorrer el arreglo o usar <code>$elemMatch</code>.</td></tr>
+<tr><td>Polimórfico (campo <code>type</code>)</td><td><code>catalog_items</code>: película, serie y documental en una misma colección</td><td>Una sola búsqueda y un solo índice sirven a los tres tipos; el validador <code>$jsonSchema</code> con <code>oneOf</code> exige los campos propios de cada tipo.</td><td>El validador se vuelve extenso y algunas reglas (números de temporada únicos, campos que no corresponden al tipo) se validan en la aplicación.</td></tr>
+<tr><td>Referencia extendida</td><td><code>planId</code>, <code>subscriptionId</code> y <code>contentType</code> copiados en cada sesión</td><td>El informe de consumo agrega solo en MongoDB con el plan vigente al iniciar cada sesión; el historial no cambia si el usuario cambia de plan.</td><td>Son copias: si un dato de origen se corrigiera, las sesiones antiguas no se actualizan. Por eso solo se copian identificadores y no nombres ni precios.</td></tr>
+<tr><td>Versionado de esquema</td><td><code>schemaVersion</code> en <code>catalog_items</code></td><td>Permite agregar campos (como <code>titleTokens</code>) sin detener el servicio: la aplicación sabe qué versión lee y una migración idempotente completa los documentos antiguos.</td><td>La aplicación debe convivir con varias versiones mientras dura la migración.</td></tr>
+<tr><td>Atributo calculado</td><td><code>titleSearch</code> y <code>titleTokens</code> (título sin tildes ni mayúsculas, dividido en palabras)</td><td>Hace posible buscar "rio" o "ult est" con un índice, sin transformar cada documento en la consulta.</td><td>Se debe recalcular en cada escritura del título (lo hace el backend al crear y editar).</td></tr>
+</table>
+<p>La limitación general del enfoque políglota es que no hay claves foráneas ni <code>JOIN</code> entre los dos motores. Se compensa con tres decisiones: solo viajan identificadores, la verificación se hace en el servidor en un orden que escribe en MongoDB al final, y los documentos del catálogo nunca se borran.</p>
+
+<h1 class="sec">X. Pruebas y cómo ejecutarlas</h1>
+<p>Las pruebas se organizan en cuatro niveles. Todas se ejecutan desde la rama <code>integracion</code> del repositorio, después de cargar las bases según el README (Sección "Base de datos - Orden de ejecución").</p>
+
+<div class="caption">Tabla XI<span class="sub">Pruebas del proyecto, comando y resultado esperado</span></div>
+<table class="t">
+<tr><th style="width:21%">Prueba</th><th style="width:33%">Qué verifica</th><th style="width:26%">Cómo se ejecuta</th><th>Resultado esperado</th></tr>
+<tr><td>Pruebas unitarias del backend (Jest, 8 suites)</td><td>Cálculo del tiempo visto sin saltos, reglas del catálogo por tipo, normalización de búsqueda, guards de cliente y administrador, pertenencia de perfiles, autenticación, API de cuenta y formato CSV.</td><td><code>cd backend</code><br><code>npm install</code><br><code>npm test</code></td><td>106 pruebas aprobadas.</td></tr>
+<tr><td>Integración de la búsqueda (Jest)</td><td>Que "rio", "RIO", "río", "estacion" y "ult est" encuentren los títulos esperados usando el índice.</td><td>Igual que la anterior, con un MongoDB local en <code>localhost:27017</code>.</td><td>16 pruebas aprobadas. Sin MongoDB local fallan por conexión, no por lógica.</td></tr>
+<tr><td>Transacciones y concurrencia (M-06)</td><td>Dos contrataciones simultáneas de la misma cuenta, fallos a mitad de transacción (referencia duplicada, error provocado, sesión terminada, trigger diferido) y verificaciones globales.</td><td><code>cd pruebas_demo</code><br><code>CONFIRMAR_PRUEBAS=si ./demo_transaccional.sh</code><br>con <code>PGHOST</code>, <code>PGUSER</code>, <code>PGPASSWORD</code>, <code>PGDATABASE</code> o <code>DATABASE_URL</code></td><td>Todas las pruebas en PASS: una sola suscripción y un pago por cuenta, cero registros parciales, cero superposiciones. La salida queda en <code>pruebas_demo/salida/</code>.</td></tr>
+<tr><td>Flujos de la aplicación</td><td>Registro, contratación con pago aprobado y rechazado, creación de perfiles, búsqueda, reproducción, Mi lista, administración del catálogo, informes con CSV y los tres rechazos.</td><td><code>cd backend &amp;&amp; npm run start:dev</code><br><code>cd frontend &amp;&amp; npm run dev</code><br>y seguir <code>docs/B-06_guion_sustentacion.md</code></td><td>Lo indicado en cada paso del guion (Tabla XII).</td></tr>
+<tr><td>Índices con volumen</td><td>Planes y tiempos antes y después de cada índice (Secciones XI y XII).</td><td>PostgreSQL: <code>powershell -File evidencia_indices/03_medir.ps1</code><br>MongoDB: <code>mongodb/06_datos_volumen.js</code> y <code>07_optimizacion_mongodb.js</code>; <code>04_poblacion_optimizacion.js</code> y <code>05_ejecucion_optimizacion.js</code></td><td><code>evidencia_indices/resultados.md</code>, <code>docs/K-06_optimizacion_mongodb.md</code> y <code>docs/evidencia_optimizacion_mongo.md</code>.</td></tr>
+</table>
+
+<div class="caption">Tabla XII<span class="sub">Casos de prueba de la aplicación con los datos de prueba (contraseña Demo2026!)</span></div>
+<table class="t">
+<tr><th style="width:22%">Caso</th><th style="width:30%">Cómo se provoca</th><th>Resultado esperado</th></tr>
+<tr><td>Contratación exitosa y rechazada</td><td>Cuenta nueva desde "Crear cuenta" → Mi cuenta → contratar con y sin "Simular pago rechazado"</td><td>Pago rechazado: "Pago no aprobado" y el historial sigue vacío. Pago aprobado: suscripción de 30 días con su pago.</td></tr>
+<tr><td>Segunda contratación</td><td>Contratar otro plan con una suscripción vigente</td><td>"La cuenta N ya tiene una suscripción vigente".</td></tr>
+<tr><td>Exceso de perfiles</td><td>Plan Estándar (2 perfiles) y crear un tercer perfil; o cuenta 8 contratando Básico con 3 perfiles activos</td><td>"alcanzó el máximo de 2 perfiles activos" / "Desactive 2 perfil(es) antes de contratar este plan".</td></tr>
+<tr><td>Suscripción vencida</td><td><code>diego.fernandez@example.com</code> (cuenta 8)</td><td>El catálogo y la reproducción responden "Su cuenta no tiene una suscripción vigente".</td></tr>
+<tr><td>Clasificación no permitida</td><td><code>maria.rodriguez@example.com</code>, perfil "Hijo Menor" (+7), título <code>mov_000102</code> (+16)</td><td>No aparece en el catálogo; al abrirlo por URL: "Clasificación no permitida".</td></tr>
+<tr><td>Perfil de otra cuenta</td><td>Cambiar el <code>profileId</code> en la URL por uno ajeno</td><td>403/404: el perfil no pertenece a la cuenta del token.</td></tr>
+<tr><td>Tiempo visto sin saltos</td><td>Reproducir, "Avanzar 5 min" y finalizar</td><td>El tiempo visto no incluye el salto; se completa al 90 % o al finalizar.</td></tr>
+<tr><td>Contenido retirado</td><td>El administrador retira un título que está en "Mi lista"</td><td>Desaparece del catálogo y de "Continuar viendo"; en "Mi lista" queda como "No disponible".</td></tr>
+<tr><td>Informes</td><td>Administrador → Informes, rango de fechas → CSV</td><td>Ingresos por plan (PostgreSQL) y consumo por plan y tipo (MongoDB + PostgreSQL); el CSV abre en Excel con tildes.</td></tr>
+</table>
+
+<h1 class="sec">XI. Evidencia de índices en PostgreSQL con volumen</h1>
+<p>Se midió el efecto de los índices <code>ix_payments_paidat</code>, <code>ix_subs_account_start</code> e <code>ix_profiles_account_active</code> con <code>EXPLAIN (ANALYZE, BUFFERS)</code>, repitiendo cada consulta cinco veces con y sin el índice. La carga es reproducible con semilla fija (<code>evidencia_indices/01_cargar_volumen.sql</code>) y los planes completos están en <code>evidencia_indices/salida/</code>.</p>
+<p><b>Entorno:</b> PostgreSQL 16.16 en contenedor Docker sobre Windows 11, AMD Ryzen 7 7445HS, 15,3 GB de RAM, <code>shared_buffers</code> = 128 MB, <code>work_mem</code> = 4 MB.</p>
+
+<div class="caption">Tabla XIII<span class="sub">Volumen cargado para la medición</span></div>
+<table class="t">
+<tr><th>Tabla</th><th class="n">Filas</th><th class="n">Tamaño total</th><th>Índices relevantes (tamaño)</th></tr>
+<tr><td>accounts</td><td class="n">150 000</td><td class="n">35 MB</td><td><code>ux_accounts_email_ci</code> (10 MB)</td></tr>
+<tr><td>profiles</td><td class="n">49 427</td><td class="n">7 MB</td><td><code>ix_profiles_account_active</code> (1,1 MB)</td></tr>
+<tr><td>subscriptions</td><td class="n">1 890 000</td><td class="n">1 148 MB</td><td><code>ix_subs_account_start</code> (235 MB), <code>ex_subs_no_overlap</code> (395 MB)</td></tr>
+<tr><td>payments</td><td class="n">1 890 000</td><td class="n">491 MB</td><td><code>ix_payments_paidat</code> (12 MB)</td></tr>
+<tr><td>plans</td><td class="n">3</td><td class="n">40 kB</td><td>—</td></tr>
+</table>
+
+<div class="caption">Tabla XIV<span class="sub">Mediana de cinco ejecuciones, sin y con cada índice</span></div>
+<table class="t">
+<tr><th style="width:30%">Consulta</th><th>Plan sin el índice</th><th>Plan con el índice</th><th class="n">Sin (ms)</th><th class="n">Con (ms)</th><th class="n">Cambio</th></tr>
+<tr><td>A1. Ingresos por plan, 1 mes (<code>ix_payments_paidat</code>)</td><td>Parallel Seq Scan en payments</td><td>Bitmap Index Scan + Bitmap Heap Scan</td><td class="n">221,90</td><td class="n">189,68</td><td class="n">≈ 15 %</td></tr>
+<tr><td>A2. Ingresos por plan, 1 año (<code>ix_payments_paidat</code>)</td><td>Parallel Seq Scan</td><td>Bitmap Heap Scan paralelo</td><td class="n">553,13</td><td class="n">538,43</td><td class="n">&lt; 3 %</td></tr>
+<tr><td>B. Verificación al reproducir (<code>ix_subs_account_start</code>)</td><td>Bitmap Index Scan sobre el GiST de <code>ex_subs_no_overlap</code></td><td>Index Scan B-tree en <code>(accountId, startsAt DESC)</code></td><td class="n">0,62</td><td class="n">0,10</td><td class="n">≈ 6 veces</td></tr>
+<tr><td>C. Perfiles activos de una cuenta (<code>ix_profiles_account_active</code>)</td><td>Index Scan en <code>ux_profiles_name_ci</code> + filtro</td><td>Index Scan en <code>ix_profiles_account_active</code></td><td class="n">0,08</td><td class="n">0,10</td><td class="n">sin diferencia</td></tr>
+</table>
+<h2>Interpretación</h2>
+<ul>
+<li><b>Verificación de reproducción (B).</b> Es la consulta que más se ejecuta y la que más mejora: el B-tree ubica la cuenta y la suscripción más reciente en un paso, mientras que sin él el planificador recurre al índice GiST de la restricción de exclusión y luego filtra por fechas. El GiST garantiza la regla de negocio pero no reemplaza un índice de acceso.</li>
+<li><b>Informe de ingresos (A).</b> El índice se usa y reduce las páginas leídas (de unas 62 mil a 57 mil en el rango de un mes), pero la ganancia en tiempo es pequeña: el costo dominante es el <code>JOIN</code> con 1,9 millones de suscripciones y el ordenamiento. En el rango de un año la consulta lee cerca del 20 % de los pagos y un índice ya no ayuda. Para informes analíticos de este tamaño la mejora real sería una tabla de resumen, no otro índice.</li>
+<li><b>Perfiles activos (C).</b> Con pocas filas por cuenta, el índice único <code>(accountId, LOWER(name))</code> ya sirve como acceso por cuenta; el índice dedicado solo evita un filtro residual y la diferencia está dentro del ruido de medición.</li>
+</ul>
+
+<h1 class="sec">XII. Evidencia de índices en MongoDB con volumen</h1>
+<p>Esta sección complementa la Tabla III (Sección II), que compara las consultas de catálogo, "Continuar viendo" y "Mi lista" con 5 001 títulos, 60 000 sesiones y 251 392 elementos de listas. Aquí se detallan la consulta del informe de consumo con 100 000 sesiones y el cambio de la búsqueda por título.</p>
+<h2>A. Informe de consumo por plan y tipo de contenido</h2>
+<p>La agregación filtra <code>watch_activity</code> por un año de <code>startedAt</code>, <code>planId</code> y <code>contentType</code>, y agrupa por plan y tipo (sesiones, segundos vistos, perfiles y títulos distintos). Se midió con <code>explain("executionStats")</code> sobre 100 000 sesiones generadas por <code>mongodb/04_poblacion_optimizacion.js</code>, antes y después de crear <code>ix_watch_report</code> <code>{ startedAt: 1, planId: 1, contentType: 1 }</code>.</p>
+<div class="caption">Tabla XV<span class="sub">Informe de consumo antes y después del índice (100 000 sesiones)</span></div>
+<table class="t">
+<tr><th>Métrica</th><th class="n">Sin índice</th><th class="n">Con ix_watch_report</th><th class="n">Cambio</th></tr>
+<tr><td>Tipo de acceso</td><td class="n">COLLSCAN</td><td class="n">IXSCAN + FETCH</td><td class="n">—</td></tr>
+<tr><td>Documentos examinados</td><td class="n">100 000</td><td class="n">9 106</td><td class="n">−90,9 %</td></tr>
+<tr><td>Llaves examinadas</td><td class="n">0</td><td class="n">9 107</td><td class="n">—</td></tr>
+<tr><td>Tiempo de ejecución</td><td class="n">102 ms</td><td class="n">70 ms</td><td class="n">−31,4 %</td></tr>
+<tr><td>Grupos devueltos</td><td class="n">15</td><td class="n">15</td><td class="n">—</td></tr>
+</table>
+<p>El índice lleva primero el rango de fechas porque es lo que acota el informe; <code>planId</code> y <code>contentType</code> permiten descartar llaves dentro del índice sin leer documentos. Las llaves examinadas (9 107) casi igualan a los documentos devueltos al <code>$group</code> (9 106), es decir, no se leyó nada de más. El tiempo mejora menos que la lectura porque la agrupación en memoria pasa a dominar una vez que el filtro es eficiente; con millones de sesiones la diferencia crece, ya que el escaneo completo es proporcional al tamaño de la colección.</p>
+<h2>B. Búsqueda por título sin tildes ni mayúsculas y por palabras incompletas</h2>
+<p>La búsqueda inicial usaba el índice de texto <code>ix_catalog_text_title</code>, que solo encuentra palabras completas: "ult" no encontraba "La última estación". Se reemplazó por el atributo calculado <code>titleTokens</code> (palabras del título normalizadas) con el índice <code>ix_catalog_title_tokens</code> <code>{ status: 1, titleTokens: 1, releaseYear: -1, _id: 1 }</code>. Cada palabra escrita por el usuario se convierte en una expresión anclada al inicio (<code>/^ult/</code>, <code>/^est/</code>) que MongoDB resuelve como un rango sobre el índice.</p>
+<div class="caption">Tabla XVI<span class="sub">Plan de ejecución de la búsqueda "ultima estacion" (evidencia_busqueda/)</span></div>
+<table class="t">
+<tr><th>Aspecto</th><th>Búsqueda anterior (<code>$text</code>)</th><th>Búsqueda nueva (<code>titleTokens</code>)</th></tr>
+<tr><td>Plan</td><td>OR de dos IXSCAN sobre el índice de texto → FETCH → TEXT_MATCH → SORT</td><td>IXSCAN en <code>ix_catalog_title_tokens</code> → FETCH → SORT</td></tr>
+<tr><td>Palabras incompletas ("ult est")</td><td>No las encuentra</td><td>Las encuentra</td></tr>
+<tr><td>Tildes y mayúsculas ("RIO", "río")</td><td>Las ignora, pero solo con palabras completas</td><td>Las ignora también en palabras incompletas ("ult" encuentra "Última frontera")</td></tr>
+<tr><td>Filtro por estado publicado</td><td>Se aplica después del índice de texto</td><td>Es la primera clave del índice</td></tr>
+</table>
+<p>La corrección de los resultados está cubierta por 16 pruebas de integración y las pruebas unitarias de normalización. Los planes completos están en <code>evidencia_busqueda/explain_comparison_output.txt</code>. El costo de la solución es mantener <code>titleTokens</code> en cada escritura del título y un índice multillave adicional.</p>
+
+</body></html>

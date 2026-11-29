@@ -1,4 +1,4 @@
-﻿# Evidencia de índices - CineConecta (M-09)
+# Evidencia de índices - CineConecta (M-09)
 
 ## Requisitos
 - Windows con PowerShell
@@ -7,18 +7,18 @@
 - psql en PATH (opcional; el script usa docker exec)
 
 ## Ejecución completa
-`powershell
+```powershell
 powershell -File evidencia_indices/03_medir.ps1
-`"
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += "
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += 'El script:'
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += '1. Crea la BD cine_evidencia y carga el DDL (sql/01_postgresql_ddl.sql)'
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += '2. Genera datos sintéticos (~150k cuentas, ~1M subs, ~1M pagos) con evidencia_indices/01_cargar_volumen.sql'
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += '3. Ejecuta las 3 consultas (A, B, C) con y sin cada índice, repitiendo 5 veces con EXPLAIN (ANALYZE, BUFFERS)'
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += '4. Guarda cada EXPLAIN en evidencia_indices/salida/'
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += '5. Genera evidencia_indices/resultados.md listo para Word'
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += "
-# Evidencia de índices - CineConecta (M-09)  ## Requisitos - Windows con PowerShell - Docker Desktop corriendo - Contenedor cine-evidencia en puerto 5433 (PostgreSQL 16) - psql en PATH (opcional; el script usa docker exec)  ## Ejecución completa `powershell powershell -File evidencia_indices/03_medir.ps1 += 
+```
+
+El script:
+1. Crea la BD cine_evidencia y carga el DDL (sql/01_postgresql_ddl.sql)
+2. Genera datos sintéticos (~150k cuentas, ~1.9M suscripciones, ~1.9M pagos) con evidencia_indices/01_cargar_volumen.sql
+3. Ejecuta las 3 consultas (A, B, C) con y sin cada índice, repitiendo 5 veces con EXPLAIN (ANALYZE, BUFFERS)
+4. Guarda cada EXPLAIN en evidencia_indices/salida/
+5. Genera evidencia_indices/resultados.md listo para el documento
+
+## Archivos
 - 01_cargar_volumen.sql — carga de datos reproducible (semilla fija)
 - 02_consultas.sql — consultas de referencia con parámetros
 - 03_medir.ps1 — script principal de medición (este archivo)

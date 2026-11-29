@@ -5,11 +5,12 @@ db.catalog_items.findOne(
   { title: 1, type: 1, "seasons.$": 1 }
 )
 
-// Consulta 1: búsqueda por título, filtros y paginación
+// Consulta 1: búsqueda por prefijo en titleTokens (reemplaza $text)
+// "ult est" -> cada palabra debe ser prefijo de algún token de titleTokens
 db.catalog_items.find(
   {
-    $text: { $search: "pacífico" },
     status: "published",
+    titleTokens: { $all: [/^ult/, /^est/] },
     type: "movie",
     genres: "Drama",
     audioLanguages: "es",
@@ -19,7 +20,22 @@ db.catalog_items.find(
   { title: 1, type: 1, coverUrl: 1, releaseYear: 1, ageRating: 1, genres: 1 }
 ).sort({ releaseYear: -1, _id: 1 }).skip(0).limit(20)
 
-// Consulta 2: explain para comprobar el uso del índice y el orden por _id
+// Consulta 1b: misma búsqueda con explain para verificar uso del índice ix_catalog_title_tokens
+db.catalog_items.find(
+  {
+    status: "published",
+    titleTokens: { $all: [/^ult/, /^est/] },
+    type: "movie",
+    genres: "Drama",
+    audioLanguages: "es",
+    releaseYear: { $gte: 2015, $lte: 2024 },
+    ageRating: { $lte: 12 }
+  },
+  { title: 1, type: 1, coverUrl: 1, releaseYear: 1, ageRating: 1, genres: 1 }
+).sort({ releaseYear: -1, _id: 1 }).skip(0).limit(20)
+  .explain("executionStats")
+
+// Consulta 2: explain para navegar sin búsqueda (solo filtros)
 db.catalog_items.find(
   {
     status: "published",

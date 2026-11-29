@@ -1,0 +1,434 @@
+{
+  "explainVersion": "2",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "cineconecta_test.watch_activity",
+          "parsedQuery": {
+            "$and": [
+              {
+                "startedAt": {
+                  "$lte": "2025-12-31T23:59:59.999Z"
+                }
+              },
+              {
+                "startedAt": {
+                  "$gte": "2025-01-01T00:00:00.000Z"
+                }
+              },
+              {
+                "contentType": {
+                  "$in": [
+                    "documentary",
+                    "movie",
+                    "series"
+                  ]
+                }
+              },
+              {
+                "planId": {
+                  "$in": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                }
+              }
+            ]
+          },
+          "indexFilterSet": false,
+          "queryHash": "462E7295",
+          "planCacheShapeHash": "462E7295",
+          "planCacheKey": "290B75DF",
+          "optimizationTimeMillis": 1,
+          "optimizationTimeMicros": 1168,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "queryPlan": {
+              "stage": "GROUP",
+              "planNodeId": 4,
+              "inputStage": {
+                "stage": "FETCH",
+                "planNodeId": 2,
+                "nss": "cineconecta_test.watch_activity",
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "planNodeId": 1,
+                  "nss": "cineconecta_test.watch_activity",
+                  "keyPattern": {
+                    "startedAt": 1,
+                    "planId": 1,
+                    "contentType": 1
+                  },
+                  "indexName": "ix_watch_report",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "startedAt": [],
+                    "planId": [],
+                    "contentType": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "startedAt": [
+                      "[new Date(1735689600000), new Date(1767225599999)]"
+                    ],
+                    "planId": [
+                      "[1, 1]",
+                      "[2, 2]",
+                      "[3, 3]",
+                      "[4, 4]",
+                      "[5, 5]"
+                    ],
+                    "contentType": [
+                      "[\"documentary\", \"documentary\"]",
+                      "[\"movie\", \"movie\"]",
+                      "[\"series\", \"series\"]"
+                    ]
+                  }
+                }
+              }
+            },
+            "slotBasedPlan": {
+              "slots": "$$RESULT=s25 env: { s5 = {\"startedAt\" : 1, \"planId\" : 1, \"contentType\" : 1} }",
+              "stages": "[4] project [s25 = newObj(\"_id\", s23, \"totalSessions\", s13, \"totalWatchedSeconds\", s24, \"avgWatchedSeconds\", s17, \"uniqueProfiles\", s19, \"uniqueContent\", s21)] \n[4] project [s23 = newObj(\"planId\", s10, \"contentType\", s9), s24 = doubleDoubleSumFinalize(s16)] \n[4] group [s10, s9] [s13 = _internalCount::accumulate(s13, 1), s16 = aggDoubleDoubleSum(s12), s17 = _internalArithmeticAverage::accumulate(s17, s12), s19 = _internalAddToSet::accumulate(s19, s11), s21 = _internalAddToSet::accumulate(s21, s8)] spillSlots[s14, s15, s18, s20, s22] mergingExprs[_internalCount::merge(s14), aggMergeDoubleDoubleSums(s15), _internalArithmeticAverage::merge(s18), _internalAddToSet::merge(s20), _internalAddToSet::merge(s22)] \n[2] fetch s1 = seek, s6 = result, s7 = recordId, s4 = inSnapshotId, s2 = inIndexIdent, s3 = inIndexKey, s5 = inIndexKeyPattern [s8 = contentId, s9 = contentType, s10 = planId, s11 = profileId, s12 = watchedSeconds] @\"b066e67e-9844-48c2-910c-f7a0e38988c3\" \n[1] ixscan_generic IndexBounds(\"field #0['startedAt']: [new Date(1735689600000), new Date(1767225599999)], field #1['planId']: [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], field #2['contentType']: \"...) [s3 = indexKey, s1 = recordId, s4 = snapshotId, s2 = indexIdent] [] @\"b066e67e-9844-48c2-910c-f7a0e38988c3\" @\"ix_watch_report\" forward "
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 15,
+          "executionTimeMillis": 70,
+          "executionTimeMicros": 70193,
+          "totalKeysExamined": 9107,
+          "totalDocsExamined": 9106,
+          "executionStages": {
+            "stage": "project",
+            "planNodeId": 4,
+            "nReturned": 15,
+            "executionTimeMillisEstimate": 62,
+            "opens": 1,
+            "closes": 1,
+            "saveState": 6,
+            "restoreState": 5,
+            "isEOF": 1,
+            "projections": {
+              "25": "newObj(\"_id\", s23, \"totalSessions\", s13, \"totalWatchedSeconds\", s24, \"avgWatchedSeconds\", s17, \"uniqueProfiles\", s19, \"uniqueContent\", s21) "
+            },
+            "inputStage": {
+              "stage": "project",
+              "planNodeId": 4,
+              "nReturned": 15,
+              "executionTimeMillisEstimate": 62,
+              "opens": 1,
+              "closes": 1,
+              "saveState": 6,
+              "restoreState": 5,
+              "isEOF": 1,
+              "projections": {
+                "23": "newObj(\"planId\", s10, \"contentType\", s9) ",
+                "24": "doubleDoubleSumFinalize(s16) "
+              },
+              "inputStage": {
+                "stage": "group",
+                "planNodeId": 4,
+                "nReturned": 15,
+                "executionTimeMillisEstimate": 62,
+                "opens": 1,
+                "closes": 1,
+                "saveState": 6,
+                "restoreState": 5,
+                "isEOF": 1,
+                "groupBySlots": [
+                  {
+                    "high": 0,
+                    "low": 10,
+                    "unsigned": false
+                  },
+                  {
+                    "high": 0,
+                    "low": 9,
+                    "unsigned": false
+                  }
+                ],
+                "expressions": {
+                  "13": "_internalCount::accumulate(s13, 1) ",
+                  "16": "aggDoubleDoubleSum(s12) ",
+                  "17": "_internalArithmeticAverage::accumulate(s17, s12) ",
+                  "19": "_internalAddToSet::accumulate(s19, s11) ",
+                  "21": "_internalAddToSet::accumulate(s21, s8) ",
+                  "initExprs": {
+                    "13": null,
+                    "16": null,
+                    "17": null,
+                    "19": null,
+                    "21": null,
+                    "mergingExprs": {
+                      "14": "_internalCount::merge(s14) ",
+                      "15": "aggMergeDoubleDoubleSums(s15) ",
+                      "18": "_internalArithmeticAverage::merge(s18) ",
+                      "20": "_internalAddToSet::merge(s20) ",
+                      "22": "_internalAddToSet::merge(s22) "
+                    }
+                  }
+                },
+                "usedDisk": false,
+                "spills": 0,
+                "spilledBytes": 0,
+                "spilledRecords": 0,
+                "spilledDataStorageSize": 0,
+                "peakTrackedMemBytes": 129090,
+                "inputStage": {
+                  "stage": "fetch",
+                  "planNodeId": 2,
+                  "nReturned": 9106,
+                  "executionTimeMillisEstimate": 52,
+                  "opens": 1,
+                  "closes": 2,
+                  "saveState": 6,
+                  "restoreState": 5,
+                  "isEOF": 1,
+                  "numReads": 9106,
+                  "inputStage": {
+                    "stage": "ixscan_generic",
+                    "planNodeId": 1,
+                    "nReturned": 9106,
+                    "executionTimeMillisEstimate": 19,
+                    "opens": 1,
+                    "closes": 2,
+                    "saveState": 6,
+                    "restoreState": 5,
+                    "isEOF": 1,
+                    "indexName": "ix_watch_report",
+                    "keysExamined": 9107,
+                    "seeks": 1,
+                    "numReads": 9107,
+                    "indexKeySlot": 3,
+                    "recordIdSlot": 1,
+                    "snapshotIdSlot": 4,
+                    "indexIdentSlot": 2,
+                    "outputSlots": [],
+                    "indexKeysToInclude": "00000000000000000000000000000000"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 15,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 64,
+        "unsigned": false
+      }
+    },
+    {
+      "$project": {
+        "_id": true,
+        "totalSessions": true,
+        "totalWatchedSeconds": true,
+        "planId": "$_id.planId",
+        "contentType": "$_id.contentType",
+        "avgWatchedSeconds": {
+          "$round": [
+            "$avgWatchedSeconds",
+            {
+              "$const": 2
+            }
+          ]
+        },
+        "uniqueProfilesCount": {
+          "$size": [
+            "$uniqueProfiles"
+          ]
+        },
+        "uniqueContentCount": {
+          "$size": [
+            "$uniqueContent"
+          ]
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 15,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 64,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "planId": 1,
+          "contentType": 1
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 14070,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 15,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 64,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 14070,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "032415EEB8DB9690FBFE31CBD27CA9FF3614903A16C575918B493D4F9A5B0C60",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 129090,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "DESKTOP-GGAKUQG",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "watch_activity",
+    "pipeline": [
+      {
+        "$match": {
+          "startedAt": {
+            "$gte": "2025-01-01T00:00:00.000Z",
+            "$lte": "2025-12-31T23:59:59.999Z"
+          },
+          "planId": {
+            "$in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "contentType": {
+            "$in": [
+              "movie",
+              "series",
+              "documentary"
+            ]
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": {
+            "planId": "$planId",
+            "contentType": "$contentType"
+          },
+          "totalSessions": {
+            "$sum": 1
+          },
+          "totalWatchedSeconds": {
+            "$sum": "$watchedSeconds"
+          },
+          "avgWatchedSeconds": {
+            "$avg": "$watchedSeconds"
+          },
+          "uniqueProfiles": {
+            "$addToSet": "$profileId"
+          },
+          "uniqueContent": {
+            "$addToSet": "$contentId"
+          }
+        }
+      },
+      {
+        "$project": {
+          "planId": "$_id.planId",
+          "contentType": "$_id.contentType",
+          "totalSessions": 1,
+          "totalWatchedSeconds": 1,
+          "avgWatchedSeconds": {
+            "$round": [
+              "$avgWatchedSeconds",
+              2
+            ]
+          },
+          "uniqueProfilesCount": {
+            "$size": "$uniqueProfiles"
+          },
+          "uniqueContentCount": {
+            "$size": "$uniqueContent"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "planId": 1,
+          "contentType": 1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "cineconecta_test"
+  },
+  "ok": 1
+}
