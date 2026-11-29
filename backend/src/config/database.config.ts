@@ -11,7 +11,7 @@ export const postgresConfig = registerAs('postgres', () => ({
     min: parseInt(process.env.POSTGRES_POOL_MIN || '2', 10),
     max: parseInt(process.env.POSTGRES_POOL_MAX || '10', 10),
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 5000,
+    connectionTimeoutMillis: 10000,
   },
   // SSL configuration (for cloud providers like Supabase, Neon, Aiven)
   ssl: process.env.POSTGRES_SSL === 'true'

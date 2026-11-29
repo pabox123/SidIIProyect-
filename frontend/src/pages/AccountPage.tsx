@@ -173,46 +173,48 @@ export function AccountPage() {
           </span>
         </header>
         {profileError && <ErrorBox message={profileError} />}
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Clasificación</th>
-              <th>Estado</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {profiles.profiles.map((p) => {
-              const isRowBusy = busyProfileId === p.profileId;
-              return (
-                <tr key={p.profileId}>
-                  <td>{p.name}</td>
-                  <td>Hasta {ageLabel(p.maxAgeRating)}</td>
-                  <td>{p.isActive ? <Badge tone="success">Activo</Badge> : <Badge>Desactivado</Badge>}</td>
-                  <td className="row-actions">
-                    <button
-                      className={`btn btn-sm ${p.isActive ? 'btn-danger' : 'btn-ghost'}`}
-                      disabled={profileBusy}
-                      onClick={() => toggleProfile(p.profileId, p.isActive)}
-                    >
-                      {isRowBusy ? (
-                        <>
-                          <InlineSpinner />
-                          {p.isActive ? 'Desactivando...' : 'Activando...'}
-                        </>
-                      ) : p.isActive ? (
-                        'Desactivar'
-                      ) : (
-                        'Activar'
-                      )}
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Clasificación</th>
+                <th>Estado</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {profiles.profiles.map((p) => {
+                const isRowBusy = busyProfileId === p.profileId;
+                return (
+                  <tr key={p.profileId}>
+                    <td>{p.name}</td>
+                    <td>Hasta {ageLabel(p.maxAgeRating)}</td>
+                    <td>{p.isActive ? <Badge tone="success">Activo</Badge> : <Badge>Desactivado</Badge>}</td>
+                    <td className="row-actions">
+                      <button
+                        className={`btn btn-sm ${p.isActive ? 'btn-danger' : 'btn-ghost'}`}
+                        disabled={profileBusy}
+                        onClick={() => toggleProfile(p.profileId, p.isActive)}
+                      >
+                        {isRowBusy ? (
+                          <>
+                            <InlineSpinner />
+                            {p.isActive ? 'Desactivando...' : 'Activando...'}
+                          </>
+                        ) : p.isActive ? (
+                          'Desactivar'
+                        ) : (
+                          'Activar'
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         {profiles.profiles.length === 0 && <p className="empty">Todavía no tiene perfiles.</p>}
         <form className="filters" onSubmit={createProfile}>
           <label>
@@ -249,34 +251,36 @@ export function AccountPage() {
         {subs.subscriptions.length === 0 ? (
           <p className="empty">Sin suscripciones.</p>
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Plan</th>
-                <th>Inicio</th>
-                <th>Fin</th>
-                <th>Pago</th>
-                <th>Referencia</th>
-                <th className="num">Valor</th>
-              </tr>
-            </thead>
-            <tbody>
-              {subs.subscriptions.map((s) => (
-                <tr key={s.subscriptionId}>
-                  <td>
-                    {s.planName} {s.isActive && <Badge tone="success">Vigente</Badge>}
-                  </td>
-                  <td>{date(s.startsAt)}</td>
-                  <td>{date(s.endsAt)}</td>
-                  <td>{date(s.payment.paidAt)}</td>
-                  <td>
-                    <code>{s.payment.reference}</code>
-                  </td>
-                  <td className="num">{money(s.payment.amount)}</td>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Inicio</th>
+                  <th>Fin</th>
+                  <th>Pago</th>
+                  <th>Referencia</th>
+                  <th className="num">Valor</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {subs.subscriptions.map((s) => (
+                  <tr key={s.subscriptionId}>
+                    <td>
+                      {s.planName} {s.isActive && <Badge tone="success">Vigente</Badge>}
+                    </td>
+                    <td>{date(s.startsAt)}</td>
+                    <td>{date(s.endsAt)}</td>
+                    <td>{date(s.payment.paidAt)}</td>
+                    <td>
+                      <code>{s.payment.reference}</code>
+                    </td>
+                    <td className="num">{money(s.payment.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </article>
     </section>

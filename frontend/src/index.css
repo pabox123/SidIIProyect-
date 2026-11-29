@@ -1,62 +1,103 @@
 /* =============================================================================
-   CineConecta Frontend - Global Styles
+   CineConecta Frontend - Minimalist Dark Design Tokens & Globals (E-02)
+   Palette: Pitch Black (#12100E), Brick Ember (#BA1200), Lavender Blush (#F3E8EE),
+            Dusty Mauve (#807182), Dim Grey (#6C6F7D)
    ============================================================================= */
 
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
 :root {
-  --color-primary: #1a1a2e;
-  --color-secondary: #16213e;
-  --color-accent: #e94560;
-  --color-accent-hover: #d63a55;
-  --color-bg: #0f0f1a;
-  --color-card: #1a1a2e;
-  --color-border: #2a2a4a;
-  --color-text: #eaeaea;
-  --color-text-muted: #a0a0b0;
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --color-bg: #12100e;
+  --color-surface: #191614;
+  --color-surface-2: #211d1a;
+  --color-surface-hover: #282320;
+
+  /* Borders */
+  --color-border: rgba(128, 113, 130, 0.24);
+  --color-border-strong: rgba(128, 113, 130, 0.48);
+
+  /* Brand & accent */
+  --color-accent: #ba1200;
+  --color-accent-hover: #d41600;
+  --color-accent-subtle: rgba(186, 18, 0, 0.14);
+  --color-mauve: #807182;
+  --color-dim: #6c6f7d;
+
+  /* Text hierarchy (WCAG AA compliant on #12100E and #191614) */
+  --color-text: #f3e8ee;
+  --color-text-secondary: #9a9ca8;
+  --color-text-muted: #9a9ca8;
+
+  /* Semantic feedback */
   --color-success: #4ade80;
   --color-error: #f87171;
   --color-warning: #fbbf24;
+
+  /* Compatibility aliases */
+  --color-primary: var(--color-surface);
+  --color-secondary: var(--color-surface-2);
+  --color-card: var(--color-surface);
+
+  /* Typography & rhythm */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Elevation & radii (restrained, editorial) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55);
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --transition: 0.2s ease;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --control-height: 40px;
+  --transition: 0.18s ease;
 }
 
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scrollbar-color: var(--color-mauve) var(--color-bg);
 }
 
 body {
   font-family: var(--font-sans);
   background: var(--color-bg);
   color: var(--color-text);
+  accent-color: var(--color-accent);
   line-height: 1.6;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(186, 18, 0, 0.38);
+  color: var(--color-text);
 }
 
 code {
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  background: rgba(233, 69, 96, 0.1);
-  padding: 0.15em 0.4em;
+  font-family: var(--font-mono);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  padding: 0.12em 0.42em;
   border-radius: var(--radius-sm);
-  font-size: 0.9em;
-  color: var(--color-accent);
+  font-size: 0.85em;
+  color: var(--color-text);
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-text);
   text-decoration: none;
   transition: color var(--transition);
 }
@@ -71,10 +112,10 @@ a:hover {
   flex-direction: column;
 }
 
-/* Scrollbar */
+/* Native scrollbar styling (keeps accessible default width) */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
@@ -82,10 +123,25 @@ a:hover {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: 4px;
+  background: var(--color-mauve);
+  border-radius: 5px;
+  border: 2px solid var(--color-bg);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-muted);
+  background: var(--color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
