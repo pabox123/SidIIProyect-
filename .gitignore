@@ -69,3 +69,4 @@ docker-compose.override.yml
 # Salidas generadas por los scripts de demo (no se versionan)
 pruebas_demo/salida/
 entorno_demo/local/
+docs/documento_final/*.pdf

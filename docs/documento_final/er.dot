@@ -1,0 +1,61 @@
+digraph ER {
+  graph [rankdir=LR, splines=spline, nodesep=0.6, ranksep=1.1, fontname="Times", bgcolor="white", pad=0.2];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#333333", arrowsize=0.7];
+
+  accounts [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+   <tr><td bgcolor="#1f3b5c" colspan="2"><font color="white"><b>accounts</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> accountId</td><td align="left" port="pk">INTEGER IDENTITY</td></tr>
+   <tr><td align="left">fullName</td><td align="left">VARCHAR(150)</td></tr>
+   <tr><td align="left">email <i>(único sin mayúsc.)</i></td><td align="left">VARCHAR(254)</td></tr>
+   <tr><td align="left">passwordHash</td><td align="left">VARCHAR(255) bcrypt</td></tr>
+   <tr><td align="left">createdAt</td><td align="left">TIMESTAMP</td></tr>
+  </table>>];
+
+  profiles [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+   <tr><td bgcolor="#1f3b5c" colspan="2"><font color="white"><b>profiles</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> profileId</td><td align="left">INTEGER IDENTITY</td></tr>
+   <tr><td align="left" port="fk"><b>FK</b> accountId</td><td align="left">INTEGER</td></tr>
+   <tr><td align="left">name <i>(único por cuenta)</i></td><td align="left">VARCHAR(60)</td></tr>
+   <tr><td align="left">maxAgeRating</td><td align="left">INTEGER 0..18</td></tr>
+   <tr><td align="left">isActive</td><td align="left">CHAR(1) Y/N</td></tr>
+  </table>>];
+
+  plans [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+   <tr><td bgcolor="#1f3b5c" colspan="2"><font color="white"><b>plans</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> planId</td><td align="left" port="pk">INTEGER IDENTITY</td></tr>
+   <tr><td align="left">name <i>(único)</i></td><td align="left">VARCHAR(60)</td></tr>
+   <tr><td align="left">price</td><td align="left">NUMERIC(12,2) &gt; 0</td></tr>
+   <tr><td align="left">maxProfiles</td><td align="left">INTEGER &gt;= 1</td></tr>
+  </table>>];
+
+  subscriptions [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+   <tr><td bgcolor="#1f3b5c" colspan="2"><font color="white"><b>subscriptions</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> subscriptionId</td><td align="left" port="pk">INTEGER IDENTITY</td></tr>
+   <tr><td align="left" port="fka"><b>FK</b> accountId</td><td align="left">INTEGER</td></tr>
+   <tr><td align="left" port="fkp"><b>FK</b> planId</td><td align="left">INTEGER</td></tr>
+   <tr><td align="left">startsAt</td><td align="left">TIMESTAMP</td></tr>
+   <tr><td align="left">endsAt <i>= startsAt + 30 días</i></td><td align="left">TIMESTAMP</td></tr>
+   <tr><td align="left" colspan="2" bgcolor="#eef2f7"><i>EXCLUDE gist (accountId =, [startsAt, endsAt) &amp;&amp;)</i></td></tr>
+  </table>>];
+
+  payments [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+   <tr><td bgcolor="#1f3b5c" colspan="2"><font color="white"><b>payments</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> paymentId</td><td align="left">INTEGER IDENTITY</td></tr>
+   <tr><td align="left" port="fk"><b>FK, UQ</b> subscriptionId</td><td align="left">INTEGER</td></tr>
+   <tr><td align="left">paidAt</td><td align="left">TIMESTAMP</td></tr>
+   <tr><td align="left">amount</td><td align="left">NUMERIC(12,2) &gt; 0</td></tr>
+   <tr><td align="left">reference <i>(única)</i></td><td align="left">VARCHAR(100)</td></tr>
+  </table>>];
+
+  accounts:pk:e -> profiles:fk:w [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  accounts:pk:e -> subscriptions:fka:w [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  plans:pk:e -> subscriptions:fkp:w [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  subscriptions:pk:e -> payments:fk:w [label="1 : 1", arrowhead=tee, arrowtail=tee, dir=both];
+  {rank=same; accounts; plans}
+}

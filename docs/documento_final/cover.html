@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+ @page{margin:0.55in 0.7in 0.6in}
+ body{font-size:9pt;line-height:1.33}
+ table.t{font-size:8pt}
+ .title{font-size:17pt;font-weight:700;text-align:center;margin:4pt 0 2pt;line-height:1.25}
+ .subtitle{font-size:10.5pt;text-align:center;font-style:italic;margin-bottom:8pt}
+ .meta{text-align:center;font-size:9pt;margin:0 0 2pt}
+ .toc{width:100%;border-collapse:collapse;font-size:9pt;margin-top:4pt}
+ .toc td{padding:1.6pt 0;border-bottom:1px dotted #aaa}
+ .toc td.pg{text-align:right;width:8%}
+ .toc tr.part td{font-weight:700;border-bottom:1px solid #1f3b5c;padding-top:7pt;color:#1f3b5c}
+ .toc td.s{padding-left:14pt}
+ h3{font-size:10pt;text-align:center;text-transform:uppercase;letter-spacing:.04em;margin:12pt 0 3pt}
+</style></head><body>
+<div class="title">CineConecta: Persistencia Políglota con PostgreSQL y MongoDB</div>
+<div class="subtitle">Documento final del proyecto</div>
+<p class="meta">Universidad Icesi — Facultad de Ingeniería, Diseño y Ciencias Aplicadas</p>
+<p class="meta">Sistemas Intensivos en Datos II · Profesora: Mónica Rojas · Grupo 8: Technocumbia · Cali, noviembre de 2026</p>
+<p class="meta">Repositorio: <code>https://github.com/pabox123/SidIIProyect-</code> · rama <code>integracion</code></p>
+
+<h3>Integrantes</h3>
+<table class="t">
+<tr><th>Integrante</th><th>Código</th><th>Responsabilidad principal</th></tr>
+<tr><td>Krystal Angely Giraldo</td><td>A00407967</td><td>Modelo documental, validadores, índices, datos sintéticos, búsqueda normalizada y optimización en MongoDB.</td></tr>
+<tr><td>Miguel José Pabón</td><td>A00406585</td><td>Modelo relacional, contratación transaccional, concurrencia, roles de privilegios mínimos, optimización en PostgreSQL y entorno de sustentación.</td></tr>
+<tr><td>Juan Diego Balanta</td><td>A00407538</td><td>Frontend, catálogo, administración, reproducción, informes con CSV, integración del repositorio y de este documento.</td></tr>
+<tr><td>Edwar Estacio</td><td>A00407362</td><td>Base del backend, autenticación de clientes y administradores, API de cuenta, requerimientos y arquitectura.</td></tr>
+</table>
+
+<p style="margin-top:6pt"><b>Resumen—</b>Este documento integra la entrega del proyecto CineConecta, una plataforma de video por suscripción con persistencia políglota: PostgreSQL 16 para cuentas, perfiles, planes, suscripciones y pagos, y MongoDB para el catálogo, las listas, la actividad de visualización y los administradores. La Parte A justifica la separación entre motores, el modelo documental, la integración, el catálogo de objetos relacional y la reflexión sobre el uso de IA generativa. La Parte B especifica los requerimientos funcionales y no funcionales y la arquitectura. La Parte C agrega los diagramas de ambos modelos con sus relaciones, los patrones de diseño documental, las pruebas con su forma de ejecución y la evidencia de índices medida con volumen en ambos motores.</p>
+
+<h3>Contenido</h3>
+<table class="toc">
+<tr class="part"><td>Parte A. Diseño de datos, integración y reflexión (entrega previa)</td><td class="pg"></td></tr>
+<tr><td class="s">I. Justificación de la persistencia políglota y adecuación de MongoDB</td><td class="pg">2</td></tr>
+<tr><td class="s">II. Modelo de datos documental (MongoDB)</td><td class="pg">3</td></tr>
+<tr><td class="s">III. Integración entre bases de datos</td><td class="pg">6</td></tr>
+<tr><td class="s">IV. Catálogo de objetos de la base de datos relacional</td><td class="pg">7</td></tr>
+<tr><td class="s">V. Reflexión sobre el uso de inteligencia artificial generativa</td><td class="pg">9</td></tr>
+<tr><td class="s">VI. Repositorio y estructura de entregables</td><td class="pg">10</td></tr>
+<tr class="part"><td>Parte B. Requerimientos y arquitectura de la aplicación (conserva su numeración de tablas y figuras)</td><td class="pg"></td></tr>
+<tr><td class="s">I. Descripción general del sistema · II. Requerimientos funcionales implementados</td><td class="pg">12</td></tr>
+<tr><td class="s">III. Requerimientos no funcionales implementados</td><td class="pg">16</td></tr>
+<tr><td class="s">IV. Arquitectura de la aplicación</td><td class="pg">18</td></tr>
+<tr><td class="s">V. Verificación y validación técnica</td><td class="pg">20</td></tr>
+<tr class="part"><td>Parte C. Complemento de la entrega final</td><td class="pg"></td></tr>
+<tr><td class="s">VII. Modelo relacional: diagrama y relaciones</td><td class="pg">21</td></tr>
+<tr><td class="s">VIII. Modelo documental: diagrama y relaciones</td><td class="pg">22</td></tr>
+<tr><td class="s">IX. Patrones de diseño en MongoDB: ventajas y limitaciones</td><td class="pg">23</td></tr>
+<tr><td class="s">X. Pruebas y cómo ejecutarlas</td><td class="pg">24</td></tr>
+<tr><td class="s">XI. Evidencia de índices en PostgreSQL con volumen</td><td class="pg">25</td></tr>
+<tr><td class="s">XII. Evidencia de índices en MongoDB con volumen</td><td class="pg">26</td></tr>
+</table>
+<p class="note" style="margin-top:8pt">Las Partes A y B se conservan como se entregaron. Donde la Parte C actualiza un dato (por ejemplo, el número de pruebas automatizadas, que hoy son 122), prevalece la Parte C.</p>
+</body></html>
