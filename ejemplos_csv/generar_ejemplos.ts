@@ -43,7 +43,7 @@ const ingresosRows = [
 ];
 
 const ingresosColumns = [
-  { key: 'planId', header: 'Plan' },
+  { key: 'planId', header: 'ID del plan' },
   { key: 'planName', header: 'Plan' },
   { key: 'planPrice', header: 'Precio del plan (COP)' },
   { key: 'subscriptions', header: 'Suscripciones adquiridas' },
@@ -127,7 +127,7 @@ const consumoRows = [
 ];
 
 const consumoColumns = [
-  { key: 'planId', header: 'Plan' },
+  { key: 'planId', header: 'ID del plan' },
   { key: 'planName', header: 'Plan' },
   { key: 'contentType', header: 'Tipo de contenido' },
   { key: 'sessions', header: 'Sesiones' },

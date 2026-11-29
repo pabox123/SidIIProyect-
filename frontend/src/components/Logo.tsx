@@ -17,7 +17,6 @@ export function Logo({ size = 'compact', className = '' }: LogoProps) {
       height={height}
       className={`logo logo-${size} ${className}`.trim()}
       decoding="async"
-      fetchPriority={size === 'hero' ? 'high' : 'auto'}
     />
   );
 }

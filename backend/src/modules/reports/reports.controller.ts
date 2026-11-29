@@ -25,7 +25,7 @@ export class ReportsController {
       totalRevenue: formatNumber(r.totalRevenue),
     }));
     return this.sendCsv(res, filename, [
-      { key: 'planId', header: 'Plan' },
+      { key: 'planId', header: 'ID del plan' },
       { key: 'planName', header: 'Plan' },
       { key: 'planPrice', header: 'Precio del plan (COP)' },
       { key: 'subscriptions', header: 'Suscripciones adquiridas' },
@@ -48,7 +48,7 @@ export class ReportsController {
       minutesWatched: formatMinutes(r.minutesWatched),
     }));
     return this.sendCsv(res, filename, [
-      { key: 'planId', header: 'Plan' },
+      { key: 'planId', header: 'ID del plan' },
       { key: 'planName', header: 'Plan' },
       { key: 'contentType', header: 'Tipo de contenido' },
       { key: 'sessions', header: 'Sesiones' },

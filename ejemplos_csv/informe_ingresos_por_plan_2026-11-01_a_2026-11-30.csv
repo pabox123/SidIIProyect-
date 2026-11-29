@@ -1,4 +1,4 @@
-﻿Plan;Plan;Precio del plan (COP);Suscripciones adquiridas;Total recaudado (COP)
+﻿ID del plan;Plan;Precio del plan (COP);Suscripciones adquiridas;Total recaudado (COP)
 1;Básico;10000,00;6;60000,00
 2;Estándar;25000,00;6;150000,00
 3;Premium;45000,00;5;225000,00
