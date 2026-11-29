@@ -8,6 +8,7 @@ import { MongodbService } from '../db/mongodb/mongodb.service';
 import { ContentType } from '../catalog/catalog.dto';
 import { AdminCatalogQueryDto, CatalogItemDto } from './catalog-item.dto';
 import { prefixFor, typeMatchesId, validateByType } from './catalog-rules';
+import { buildTitleSearch, buildTitleTokens } from '../../common/search/search-normalize';
 
 type Status = 'draft' | 'published' | 'withdrawn';
 
@@ -127,10 +128,14 @@ export class AdminCatalogService {
     const fields = await this.buildFields(type, dto, new Set());
     const prefix = prefixFor(type) as 'mov' | 'ser' | 'doc';
     const _id = `${prefix}_${String(await this.nextSequence(prefix)).padStart(6, '0')}`;
+    const title = dto.title.trim();
     const doc = {
       _id,
       type,
       ...fields,
+      title,
+      titleSearch: buildTitleSearch(title),
+      titleTokens: buildTitleTokens(title),
       status: 'draft' as Status,
       schemaVersion: 1,
       createdAt: now,
@@ -160,7 +165,18 @@ export class AdminCatalogService {
     const unset: Record<string, ''> = {};
     for (const f of TYPE_FIELDS[type]) if (!(f in fields) && f in current) unset[f] = '';
 
-    const update: Record<string, unknown> = { $set: { ...fields, updatedAt: new Date() } };
+    const update: { $set: Record<string, unknown>; $unset?: Record<string, ''> } = { $set: { ...fields, updatedAt: new Date() } };
+
+    const newTitle = dto.title?.trim();
+    if (newTitle && newTitle !== current.title) {
+      update.$set = {
+        ...update.$set,
+        title: newTitle,
+        titleSearch: buildTitleSearch(newTitle),
+        titleTokens: buildTitleTokens(newTitle),
+      };
+    }
+
     if (Object.keys(unset).length) update.$unset = unset;
     await this.items.updateOne({ _id: contentId as any }, update);
     return this.get(contentId);

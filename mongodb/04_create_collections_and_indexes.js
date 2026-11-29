@@ -321,10 +321,19 @@ try {
 // ============================================================
 
 // ----- catalog_items -----
-// Índice de texto para búsqueda por título (consulta 1).
+// Índice de texto para búsqueda por título (consulta 1). CONSERVADO para compatibilidad;
+// la nueva búsqueda usa titleTokens con regex anclados. Se puede borrar tras validar.
 db.catalog_items.createIndex(
   { title: "text" },
   { default_language: "spanish", name: "ix_catalog_text_title" }
+);
+
+// Índice multikey para búsqueda por prefijo en titleTokens.
+// Clave status primero para filtrar solo published; titleTokens para bounds del regex ^palabra.
+// releaseYear e _id para orden estable y paginación (index-only scan con proyección).
+db.catalog_items.createIndex(
+  { status: 1, titleTokens: 1, releaseYear: -1, _id: 1 },
+  { name: "ix_catalog_title_tokens" }
 );
 
 // Índice compuesto para navegación/filtros de catálogo (consultas 1, 2, 3).
