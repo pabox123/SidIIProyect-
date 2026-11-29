@@ -64,4 +64,5 @@ tmp/
 *.dump
 
 # Docker
-docker-compose.override.yml
+docker-compose.override.ymlpruebas_demo/salida/
+pruebas_demo/salida/

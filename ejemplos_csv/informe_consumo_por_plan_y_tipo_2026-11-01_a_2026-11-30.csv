@@ -1,0 +1,9 @@
+﻿Plan;Plan;Tipo de contenido;Sesiones;Sesiones completadas;Perfiles distintos;Minutos visualizados
+1;Básico;Película;3;2;2;176,67
+2;Estándar;Documental;2;1;2;116,67
+2;Estándar;Película;2;1;2;120,00
+2;Estándar;Serie;3;2;3;104,17
+3;Premium;Documental;2;0;2;65,00
+3;Premium;Película;1;1;1;66,67
+3;Premium;Serie;1;1;1;41,67
+4;"Plan con ""comillas""";Serie;5;3;4;250,50
