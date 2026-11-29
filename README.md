@@ -43,10 +43,8 @@ Plataforma de streaming de películas, series y documentales con **persistencia 
 | **Gestión de catálogo (admin)** | React + API | Balanta | ✅ B-03 |
 | **Reproducción / Mi lista / Continuar viendo** | React + API | Balanta | ✅ B-04 |
 | **Informes + CSV** | React + API | Balanta | ✅ B-05 |
-| **Guion de sustentación** | Markdown | Balanta | ✅ B-06 (falta el ensayo del equipo) |
 
 > Detalle de endpoints, reglas y pruebas de B-01 a B-05: `docs/B-01_B-05_frontend_y_api.md`.
-> Guion de la sustentación: `docs/B-06_guion_sustentacion.md`.
 
 ---
 
@@ -333,7 +331,7 @@ SidIIProyect-/
 | Transacciones y concurrencia (M-06): contrataciones simultáneas, fallo a mitad de transacción, períodos superpuestos | `cd pruebas_demo && CONFIRMAR_PRUEBAS=si ./demo_transaccional.sh` (variables `PG*` o `DATABASE_URL`, ver `pruebas_demo/README.md`) | Todas las verificaciones en PASS; salida en `pruebas_demo/salida/` |
 | Índices en PostgreSQL con volumen (M-09) | `powershell -File evidencia_indices/03_medir.ps1` (Docker) | `evidencia_indices/resultados.md` y los EXPLAIN en `evidencia_indices/salida/` |
 | Índices en MongoDB con volumen (K-06 y búsqueda K-02) | `mongodb/06_datos_volumen.js` + `mongodb/07_optimizacion_mongodb.js` (ver `docs/K-06_optimizacion_mongodb.md`); búsqueda: `mongodb/04_poblacion_optimizacion.js` + `mongodb/05_ejecucion_optimizacion.js` | `docs/K-06_optimizacion_mongodb.md`, `docs/evidencia_optimizacion_mongo.md`, `evidencia_busqueda/` |
-| Flujo completo en la aplicación (contratación, reproducción, rechazos, informes) | Seguir `docs/B-06_guion_sustentacion.md` | Lo indicado en cada paso del guion |
+| Flujo completo en la aplicación (contratación, reproducción, rechazos, informes) | Casos de la Tabla XII del documento final (`docs/CineConecta_Documento_Final.pdf`) | El resultado indicado para cada caso |
 | Entorno de sustentación y plan B local | `entorno_demo/` (`plan_b_levantar.ps1`, `semilla_demo_*.sql`, `consultas_pgadmin.sql`) | Bases locales en Docker con los datos de demo |
 
 ---
@@ -347,7 +345,6 @@ SidIIProyect-/
 | Datos de prueba | `README.md` (sección "Datos de prueba") | Mapa de 15 cuentas, perfiles, planes, IDs para Mongo |
 | Consultas Mongo | `mongodb/03_consultas.js` | 7 consultas optimizadas con explain |
 | Frontend y API (B-01 a B-05) | `docs/B-01_B-05_frontend_y_api.md` | Endpoints, reglas de negocio, contrato JWT, pruebas |
-| Guion de sustentación | `docs/B-06_guion_sustentacion.md` | Flujo completo, rechazos, informes, checklist |
 | Documento final | `docs/CineConecta_Documento_Final.pdf` | Documento integrado de la entrega final |
 | Requerimientos y arquitectura | `docs/CineConecta_Requerimientos_y_Arquitectura.pdf` | Requerimientos funcionales y no funcionales (E-05) |
 | Optimización MongoDB | `docs/K-06_optimizacion_mongodb.md`, `docs/evidencia_optimizacion_mongo.md` | Antes y después con `explain("executionStats")` |
@@ -406,4 +403,4 @@ Proyecto académico — Universidad Icesi — Sistemas Intensivos en Datos II (2
 - **Miguel** — PostgreSQL DDL, funciones, triggers, roles, datos sintéticos
 - **Krystal** — Modelo MongoDB, validaciones `$jsonSchema`, índices, consultas
 - **Edwar** — Backend NestJS, configuración dual DB, health checks, auth (próximo)
-- **Balanta** — Frontend React, catálogo, administración del catálogo, reproducción, informes y guion de sustentación
+- **Balanta** — Frontend React, catálogo, administración del catálogo, reproducción, informes, integración del repositorio y documento final
