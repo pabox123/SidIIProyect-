@@ -53,7 +53,7 @@ Plataforma de streaming de películas, series y documentales con **persistencia 
 ## 📋 Requisitos Previos
 
 - **Node.js** 20+ (LTS recomendado)
-- **pnpm** 9+ (o npm/yarn)
+- **npm** 10+ (incluido con Node.js; el repositorio usa `package-lock.json`)
 - **PostgreSQL** 14+ (local, Docker, Supabase, Neon, Aiven...)
 - **MongoDB** 6+ (local, Docker, MongoDB Atlas...)
 - **Git** 2.30+
@@ -62,7 +62,7 @@ Plataforma de streaming de películas, series y documentales con **persistencia 
 
 ```bash
 node --version    # v20.x.x
-pnpm --version    # 9.x.x
+npm --version     # 10.x.x
 psql --version    # 14+
 mongosh --version # 2.x.x
 ```
@@ -74,8 +74,9 @@ mongosh --version # 2.x.x
 ### 1. Clonar y preparar
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/pabox123/SidIIProyect-.git
 cd SidIIProyect-
+git checkout integracion   # rama con todo el proyecto integrado
 ```
 
 ### 2. Variables de entorno (Backend)
@@ -127,8 +128,12 @@ mongosh "mongodb://localhost:27017/cineconecta" mongodb/04_create_collections_an
 # O para Atlas:
 mongosh "mongodb+srv://user:pass@cluster.xxx.mongodb.net/cineconecta" mongodb/04_create_collections_and_indexes.js
 
-# Datos sintéticos alineados con los IDs de PostgreSQL (K-03)
+# Datos sintéticos alineados con los IDs de PostgreSQL (K-03); ya traen titleSearch/titleTokens
 mongosh "mongodb://localhost:27017/cineconecta" mongodb/05_datos_sinteticos.js
+
+# Solo si la base ya tenía contenidos cargados antes de la búsqueda normalizada:
+# calcula titleSearch y titleTokens en los documentos que no los tengan (idempotente)
+mongosh "mongodb://localhost:27017/cineconecta" mongodb/06_migracion_busqueda.js
 
 # Usuario de la aplicación con privilegios mínimos (no usar el administrador)
 APP_MONGO_PASSWORD='...' mongosh "mongodb://admin@localhost:27017/cineconecta" mongodb/06_usuario_aplicacion.js
@@ -199,18 +204,17 @@ mongosh "mongodb://localhost:27017/cineconecta" --eval "show collections"
 **Terminal 1 - Backend:**
 ```bash
 cd backend
-pnpm install
-pnpm run start:dev
+npm install
+npm run start:dev
 ```
 > API en `http://localhost:3000/api`  
 > Health check: `http://localhost:3000/api/health`  
-> Swagger (si habilitado): `http://localhost:3000/api/docs`
 
 **Terminal 2 - Frontend:**
 ```bash
 cd frontend
-pnpm install
-pnpm run dev
+npm install
+npm run dev
 ```
 > App en `http://localhost:5173` (proxy a `/api` → backend)
 
@@ -219,14 +223,14 @@ pnpm run dev
 ```bash
 # Backend
 cd backend
-pnpm install --prod
-pnpm run build
-NODE_ENV=production pnpm run start:prod
+npm ci --omit=dev
+npm run build
+NODE_ENV=production npm run start:prod
 
 # Frontend
 cd frontend
-pnpm install
-pnpm run build
+npm install
+npm run build
 # Servir dist/ con nginx, Vercel, Netlify, etc.
 ```
 
@@ -320,19 +324,17 @@ SidIIProyect-/
 
 ---
 
-## 🧪 Testing
+## 🧪 Pruebas y evidencias
 
-```bash
-# Backend
-cd backend
-pnpm run test           # Unit tests
-pnpm run test:e2e       # E2E tests
-pnpm run test:cov       # Coverage report
-
-# Frontend
-cd frontend
-pnpm run test           # Vitest
-```
+| Qué se prueba | Cómo ejecutarlo | Resultado esperado |
+|---|---|---|
+| Pruebas unitarias del backend (reglas de reproducción y catálogo, guards, auth, cuenta, normalización de búsqueda) | `cd backend && npm test` | Todas en verde. `search-integration.spec.ts` necesita un MongoDB local en `localhost:27017`; sin él, esas pruebas fallan por conexión |
+| Compilación del frontend | `cd frontend && npm run build` | Sin errores de TypeScript |
+| Transacciones y concurrencia (M-06): contrataciones simultáneas, fallo a mitad de transacción, períodos superpuestos | `cd pruebas_demo && CONFIRMAR_PRUEBAS=si ./demo_transaccional.sh` (variables `PG*` o `DATABASE_URL`, ver `pruebas_demo/README.md`) | Todas las verificaciones en PASS; salida en `pruebas_demo/salida/` |
+| Índices en PostgreSQL con volumen (M-09) | `powershell -File evidencia_indices/03_medir.ps1` (Docker) | `evidencia_indices/resultados.md` y los EXPLAIN en `evidencia_indices/salida/` |
+| Índices en MongoDB con volumen (K-06 y búsqueda K-02) | `mongodb/06_datos_volumen.js` + `mongodb/07_optimizacion_mongodb.js` (ver `docs/K-06_optimizacion_mongodb.md`); búsqueda: `mongodb/04_poblacion_optimizacion.js` + `mongodb/05_ejecucion_optimizacion.js` | `docs/K-06_optimizacion_mongodb.md`, `docs/evidencia_optimizacion_mongo.md`, `evidencia_busqueda/` |
+| Flujo completo en la aplicación (contratación, reproducción, rechazos, informes) | Seguir `docs/B-06_guion_sustentacion.md` | Lo indicado en cada paso del guion |
+| Entorno de sustentación y plan B local | `entorno_demo/` (`plan_b_levantar.ps1`, `semilla_demo_*.sql`, `consultas_pgadmin.sql`) | Bases locales en Docker con los datos de demo |
 
 ---
 
@@ -346,6 +348,11 @@ pnpm run test           # Vitest
 | Consultas Mongo | `mongodb/03_consultas.js` | 7 consultas optimizadas con explain |
 | Frontend y API (B-01 a B-05) | `docs/B-01_B-05_frontend_y_api.md` | Endpoints, reglas de negocio, contrato JWT, pruebas |
 | Guion de sustentación | `docs/B-06_guion_sustentacion.md` | Flujo completo, rechazos, informes, checklist |
+| Documento final | `docs/CineConecta_Documento_Final.pdf` | Documento integrado de la entrega final |
+| Requerimientos y arquitectura | `docs/CineConecta_Requerimientos_y_Arquitectura.pdf` | Requerimientos funcionales y no funcionales (E-05) |
+| Optimización MongoDB | `docs/K-06_optimizacion_mongodb.md`, `docs/evidencia_optimizacion_mongo.md` | Antes y después con `explain("executionStats")` |
+| Optimización PostgreSQL | `docs/M-05_optimizacion_relacional.md`, `evidencia_indices/resultados.md` | Índices y `EXPLAIN ANALYZE` con 1.9 M de filas |
+| Concurrencia y atomicidad | `pruebas_demo/README.md` | Demo transaccional con verificaciones |
 
 ---
 
@@ -377,7 +384,7 @@ cat backend/.env | grep MONGODB
 ```
 
 ### Health check devuelve 503
-- Revisar logs del backend (consola donde corre `pnpm run start:dev`)
+- Revisar logs del backend (consola donde corre `npm run start:dev`)
 - Verificar que ambos servicios estén arriba
 - Comprobar firewall/puertos (5432, 27017)
 

@@ -32,7 +32,7 @@ Valida tres propiedades fundamentales del modelo relacional:
 
 ```bash
 # Opcion A: Variables individuales
-export PGHOST=ep-cold-silence-bd21ad3g.c-8.us-east-2.aws.neon.tech
+export PGHOST=<host-de-neon>.neon.tech
 export PGPORT=5432
 export PGUSER=cineconecta_user
 export PGPASSWORD=tu_password
