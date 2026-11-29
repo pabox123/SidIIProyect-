@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ageLabel } from '../utils/format';
+import { Logo } from './Logo';
 
 export function Layout() {
   const { session, activeProfile, logout } = useAuth();
@@ -14,8 +15,8 @@ export function Layout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <NavLink to="/" className="brand">
-          🎬 CineConecta
+        <NavLink to="/" className="brand" aria-label="CineConecta">
+          <Logo size="compact" />
         </NavLink>
         <nav className="nav">
           {session.kind === 'client' && activeProfile && (

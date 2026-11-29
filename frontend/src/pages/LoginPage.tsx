@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { errorMessage } from '../api/client';
 import { ErrorBox, InlineSpinner } from '../components/ui';
+import { Logo } from '../components/Logo';
 
 export function LoginPage() {
   const { session, loginClient, loginAdmin, register } = useAuth();
@@ -74,7 +75,9 @@ export function LoginPage() {
   return (
     <div className="auth-page">
       <form className="auth-card" onSubmit={submit} noValidate>
-        <h1>🎬 CineConecta</h1>
+        <h1 className="auth-logo">
+          <Logo size="hero" />
+        </h1>
         <div className="tabs" role="tablist">
           <button
             type="button"

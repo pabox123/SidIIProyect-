@@ -29,15 +29,34 @@
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
   color: var(--color-text);
-  white-space: nowrap;
+  transition: opacity var(--transition);
 }
 
 .brand:hover {
   color: var(--color-text);
+  opacity: 0.9;
+}
+
+.logo {
+  display: block;
+  height: auto;
+  object-fit: contain;
+}
+
+.logo-compact {
+  height: 36px;
+  width: auto;
+}
+
+.logo-hero {
+  width: min(260px, 84%);
+  height: auto;
+  margin: 0 auto;
 }
 
 .nav {
@@ -504,10 +523,13 @@ label small {
   box-shadow: var(--shadow-md);
 }
 
-.auth-card h1 {
-  text-align: center;
-  margin: 0 0 0.25rem;
-  font-size: 1.6rem;
+.auth-card h1,
+.auth-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 0 0.35rem;
+  line-height: 0;
 }
 
 .auth-card .tabs {
